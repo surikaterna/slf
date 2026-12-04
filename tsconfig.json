@@ -1,4 +1,4 @@
 {
   "files": [],
-  "references": [{ "path": "./packages/slf" }, { "path": "./packages/slf-debug" }, { "path": "./packages/slf-sentry" }]
+  "references": [{ "path": "./packages/slf" }, { "path": "./packages/slf-debug" }, { "path": "./packages/slf-sentry" }, { "path": "./packages/slf-otel" }]
 }

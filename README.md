@@ -8,6 +8,7 @@ Simple Logging Facade packages and drivers maintained in one repository.
 | ----------------------------------------------- | ---------------------------------------------------------------------------------- |
 | [`slf`](./packages/slf/README.md)               | Core logging facade and logger factory used by all drivers.                        |
 | [`slf-debug`](./packages/slf-debug/README.md)   | Driver that forwards SLF events to [`debug`](https://www.npmjs.com/package/debug). |
+| [`slf-otel`](./packages/slf-otel/README.md)     | Local debug output and optional OpenTelemetry log export.                          |
 | [`slf-sentry`](./packages/slf-sentry/README.md) | Driver for sending SLF events to Sentry, with optional debug fan-out.              |
 
 ## Requirements
