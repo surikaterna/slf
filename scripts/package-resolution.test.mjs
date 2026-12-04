@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import ts from 'typescript-legacy';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const packages = ['slf', 'slf-debug', 'slf-sentry'];
+const packages = ['slf', 'slf-debug', 'slf-sentry', 'slf-otel'];
 
 test('published package resolution', async (t) => {
   const fixture = mkdtempSync(join(tmpdir(), 'slf-resolution-'));
@@ -23,7 +23,7 @@ test('published package resolution', async (t) => {
     mkdirSync(destination);
     execFileSync('tar', ['-xzf', join(fixture, filename), '--strip-components=1', '-C', destination]);
   }
-  for (const name of ['debug', '@sentry', '@types']) {
+  for (const name of ['debug', '@sentry', '@types', '@opentelemetry']) {
     symlinkSync(join(root, 'node_modules', name), join(modules, name), 'dir');
   }
 
@@ -49,6 +49,8 @@ test('published package resolution', async (t) => {
         assert(typeof ${format === 'cjs' ? 'debug' : 'debug.default'} === 'function');
         assert(typeof sentry.default === 'function');
         assert(typeof sentry.createSlfSentryDebugDriver === 'function');
+        const createSlfDriver = ${format === 'cjs' ? "require('slf-otel')" : "(await import('slf-otel')).default"};
+        assert(typeof createSlfDriver({ enabled: false }).shutdown === 'function');
       `
       );
       execFileSync(process.execPath, [file], { cwd: fixture, stdio: 'pipe' });
@@ -57,6 +59,8 @@ test('published package resolution', async (t) => {
 
   const source = `import { LoggerFactory, Level, type Event } from 'slf';
     import debug from 'slf-debug';
+    import createSlfDriver from 'slf-otel';
+    LoggerFactory.setFactory(createSlfDriver({ level: 'warn' }));
     import { type CreateSlfSentryLoggerOptions } from 'slf-sentry';
     const logger = LoggerFactory.getLogger('consumer');
     logger.info('smoke test');
