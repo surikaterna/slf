@@ -49,6 +49,7 @@ test('published package resolution', async (t) => {
         assert(typeof ${format === 'cjs' ? 'debug' : 'debug.default'} === 'function');
         assert(typeof sentry.default === 'function');
         assert(typeof sentry.createSlfSentryDebugDriver === 'function');
+        assert(typeof sentry.createSlfSentryDriver === 'function');
         const createSlfDriver = ${format === 'cjs' ? "require('slf-otel')" : "(await import('slf-otel')).default"};
         assert(typeof createSlfDriver({ enabled: false }).shutdown === 'function');
       `
@@ -61,11 +62,12 @@ test('published package resolution', async (t) => {
     import debug from 'slf-debug';
     import createSlfDriver from 'slf-otel';
     LoggerFactory.setFactory(createSlfDriver({ level: 'warn' }));
-    import { type CreateSlfSentryLoggerOptions } from 'slf-sentry';
+    import { createSlfSentryDriver, type CreateSlfSentryLoggerOptions } from 'slf-sentry';
     const logger = LoggerFactory.getLogger('consumer');
     logger.info('smoke test');
     const driver: (...events: Event[]) => void = debug;
     const options: CreateSlfSentryLoggerOptions = { shouldIgnore: (event) => event.level === 'debug' };
+    LoggerFactory.setFactory(createSlfSentryDriver('https://example@localhost/1', options));
     LoggerFactory.setFactory(driver, Level.Info);
   `;
 
